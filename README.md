@@ -1,25 +1,35 @@
-# 📄 arXiv LaTeX Preprocessing Pipeline
+# arXiv LaTeX Preprocessing Pipeline
 
-## 📖 Overview
-This project provides a robust pipeline to preprocess raw arXiv LaTeX documents into clean plain text. It is designed to handle noisy, malformed, and large-scale scientific documents efficiently for downstream NLP and LLM applications.
+Turns raw arXiv LaTeX into clean plain text for NLP and LLM training.
 
----
+## What it does
 
-## 🚀 Features
-- Convert LaTeX → plain text using `pylatexenc`
-- Remove noisy LaTeX commands, figures, and metadata
-- Extract meaningful content (abstract and main body)
-- Filter low-quality or empty documents
-- Timeout protection to prevent hangs on malformed LaTeX
-- Multiprocessing support for faster execution
-- Handles deep recursion in complex LaTeX structures
-- Redacts sensitive information (emails, authors, etc.)
+- Converts LaTeX to text with `pylatexenc`, keeping math and tables as LaTeX
+- Extracts the abstract and body, and drops the bibliography and figures
+- Redacts author details, email addresses and phone numbers
+- Skips documents that time out, fail to parse or have almost no content
+- Processes shards in parallel
 
----
+## Installation
 
-## ⚙️ Requirements
-- Python 3.8+
-
-Install dependencies:
 ```bash
-pip install pylatexenc tqdm
+git clone https://github.com/Varsha-Tamilselvan/Arxiv-Preprocessing-Pipeline.git
+cd Arxiv-Preprocessing-Pipeline
+pip install -r requirements.txt
+```
+
+## Usage
+
+Put shards named `*_arxiv.jsonl.gz` in the input folder (or in `Input/documents/`). Each record needs `id` and `text` fields.
+
+```bash
+python preprocessing.py --input Input --output Output --processes 8 --timeout 30
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--input` | `Input` | Input folder |
+| `--output` | `Output` | Output folder |
+| `--processes` | 80% of CPUs | Parallel workers |
+| `--timeout` | 30 | Seconds allowed per document |
+| `--max-recursion-depth` | 4000 | Limit for deeply nested LaTeX |
